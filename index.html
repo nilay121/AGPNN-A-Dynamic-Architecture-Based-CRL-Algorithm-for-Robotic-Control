@@ -186,7 +186,7 @@ footer{padding:20px 0 28px;text-align:center;color:var(--muted);font-size:12.5px
     <div class="narrow">
       <h3>Progressive columns</h3>
       <p>Each new task gets a new column; earlier columns are frozen, so nothing is forgotten. Lateral connections let the new column reuse earlier features:</p>
-      $$h_i^{(k)} = f\Big(W_i^{(k)}h_{i-1}^{(k)} + \sum_{j<k}U_i^{(k:j)}h_{i-1}^{(j)}\Big)$$
+      $$h_i^{(k)} = f\Big(W_i^{(k)}h_{i-1}^{(k)} + \sum_{j \lt k}U_i^{(k:j)}h_{i-1}^{(j)}\Big)$$
 
       <h3>Weight transfer</h3>
       <p>The new column copies the previous column's output layer and zeroes its hidden weights, so it starts with the last learned policy instead of a random one, which avoids unstable early exploration.</p>
