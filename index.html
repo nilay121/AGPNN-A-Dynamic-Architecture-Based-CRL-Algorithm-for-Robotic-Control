@@ -1,0 +1,354 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AGPNN: Continual RL for Robotic Control</title>
+<meta name="description" content="AGPNN: A Dynamic Architecture-Based Continual Reinforcement Learning Algorithm for Robotic Control. IEEE Transactions on Systems, Man, and Cybernetics: Systems, 2026.">
+<meta property="og:title" content="AGPNN: A Dynamic Architecture-Based Continual Reinforcement Learning Algorithm for Robotic Control">
+<meta property="og:description" content="Attention-guided Progressive Neural Networks that learn new robot tasks incrementally, without task identity at inference. Validated in panda-gym and on a Franka Research 3.">
+<meta property="og:image" content="static/img/overview.jpg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Source+Serif+4:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"
+  onload="renderMathInElement(document.body,{delimiters:[{left:'$$',right:'$$',display:true},{left:'\\(',right:'\\)',display:false}]})"></script>
+<style>
+:root{
+  --bg:#ffffff; --bg-alt:#f6f7f9; --fg:#1d2330; --muted:#5b6475; --line:#e3e6ec;
+  --accent:#1f5fbf; --accent-soft:#e8f0fc; --good:#1a7f4b; --card:#ffffff; --code:#f3f4f6;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#12151b; --bg-alt:#181c24; --fg:#e6e9ef; --muted:#9aa3b5; --line:#2a303b;
+    --accent:#7fb0ff; --accent-soft:#1c2a42; --good:#5fd39a; --card:#1b2029; --code:#1b2029;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#12151b; --bg-alt:#181c24; --fg:#e6e9ef; --muted:#9aa3b5; --line:#2a303b;
+  --accent:#7fb0ff; --accent-soft:#1c2a42; --good:#5fd39a; --card:#1b2029; --code:#1b2029;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,sans-serif;font-size:17px;line-height:1.65}
+a{color:var(--accent);text-decoration:none}
+a:hover{text-decoration:underline}
+.wrap{max-width:1040px;margin:0 auto;padding:0 16px}
+.narrow{max-width:860px;margin:0 auto}
+header.hero{padding:64px 0 28px;text-align:center}
+.venue{display:inline-block;font-size:13px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:var(--accent);background:var(--accent-soft);padding:5px 12px;border-radius:999px;margin-bottom:18px}
+h1{font-family:"Source Serif 4",Georgia,serif;font-weight:600;font-size:clamp(28px,4.4vw,44px);line-height:1.18;margin:0 auto 22px;max-width:920px}
+h1 .acr{color:var(--accent)}
+.authors{font-size:18px;margin:0 0 6px}
+.authors a{color:var(--fg);border-bottom:1px solid var(--line)}
+.authors a:hover{text-decoration:none;border-color:var(--accent)}
+.affil{color:var(--muted);font-size:15px;margin:0 0 26px}
+.btns{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
+.btn{display:inline-flex;align-items:center;gap:8px;padding:10px 18px;border-radius:999px;background:var(--fg);color:var(--bg);font-weight:600;font-size:15px}
+.btn:hover{text-decoration:none;opacity:.88}
+.btn svg{width:18px;height:18px;fill:currentColor}
+section{padding:44px 0;border-top:1px solid var(--line)}
+section.alt{background:var(--bg-alt)}
+h2{font-family:"Source Serif 4",Georgia,serif;font-size:30px;font-weight:600;text-align:center;margin:0 0 22px}
+h3{font-size:19px;font-weight:600;margin:28px 0 8px}
+p{margin:0 0 14px}
+.lead{font-size:18px}
+figure{margin:22px 0}
+figure img{width:100%;height:auto;display:block;border-radius:8px;background:#fff}
+figcaption{color:var(--muted);font-size:14.5px;margin-top:10px;line-height:1.55}
+.tldr{border-left:4px solid var(--accent);background:var(--accent-soft);padding:14px 18px;border-radius:6px;margin:0 0 24px}
+.grid{display:grid;gap:18px}
+.g2{grid-template-columns:repeat(2,1fr)}
+.g3{grid-template-columns:repeat(3,1fr)}
+@media (max-width:760px){.g2,.g3{grid-template-columns:1fr}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.card img{width:100%;display:block;aspect-ratio:3/2;object-fit:cover;background:#222}
+.card.wide img{aspect-ratio:16/9}
+.card .cap{padding:12px 14px}
+.card .cap b{display:block;font-size:15.5px}
+.card .cap span{color:var(--muted);font-size:14px;line-height:1.5;display:block;margin-top:3px}
+.num{display:inline-block;width:24px;height:24px;line-height:24px;text-align:center;border-radius:50%;background:var(--accent);color:var(--bg);font-size:13px;font-weight:700;margin-right:6px}
+.contrib{display:grid;grid-template-columns:repeat(2,1fr);gap:16px;margin-top:10px}
+@media (max-width:760px){.contrib{grid-template-columns:1fr}}
+.contrib div{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px 18px}
+.contrib h4{margin:0 0 6px;font-size:16.5px}
+.contrib p{margin:0;color:var(--muted);font-size:15px}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin:26px 0 6px}
+@media (max-width:760px){.stats{grid-template-columns:repeat(2,1fr)}}
+.stat{text-align:center;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px 10px}
+.stat b{display:block;font-size:26px;color:var(--accent);font-weight:700;line-height:1.2}
+.stat span{font-size:13.5px;color:var(--muted)}
+.tbl{overflow-x:auto;margin:16px 0;border:1px solid var(--line);border-radius:10px}
+table{border-collapse:collapse;width:100%;font-size:14.5px;min-width:640px}
+th,td{padding:9px 10px;text-align:center;border-bottom:1px solid var(--line);white-space:nowrap}
+th{background:var(--bg-alt);font-weight:600}
+td:first-child,th:first-child{text-align:left}
+tr:last-child td{border-bottom:none}
+td.best{font-weight:700;color:var(--good)}
+.note{font-size:13.5px;color:var(--muted)}
+pre{background:var(--code);border:1px solid var(--line);border-radius:10px;padding:16px;overflow-x:auto;font-size:13.5px;line-height:1.5;margin:0}
+.copy{float:right;font:inherit;font-size:13px;border:1px solid var(--line);background:var(--card);color:var(--fg);border-radius:6px;padding:4px 10px;cursor:pointer}
+footer{padding:30px 0 40px;text-align:center;color:var(--muted);font-size:14px;border-top:1px solid var(--line)}
+.katex-display{overflow-x:auto;overflow-y:hidden;padding:4px 0}
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="wrap">
+    <span class="venue">IEEE Transactions on Systems, Man, and Cybernetics: Systems · 2026</span>
+    <h1><span class="acr">AGPNN</span>: A Dynamic Architecture-Based Continual Reinforcement Learning Algorithm for Robotic Control</h1>
+    <p class="authors">
+      <a href="https://orcid.org/0000-0003-2416-9794">Nilay Kushawaha</a>,&nbsp;
+      <a href="https://orcid.org/0000-0002-6079-1559">Gojko Perovic</a>,&nbsp;
+      <a href="https://orcid.org/0000-0002-8844-5279">Enrico Donato</a>,&nbsp;
+      <a href="https://orcid.org/0000-0001-8060-8080">Egidio Falotico</a>
+    </p>
+    <p class="affil">The BioRobotics Institute &amp; Department of Excellence in Robotics and AI, Scuola Superiore Sant’Anna, Pisa, Italy</p>
+    <div class="btns">
+      <a class="btn" href="https://doi.org/10.1109/TSMC.2026.3750977">
+        <svg viewBox="0 0 24 24"><path d="M6 2h9l5 5v15H6zM14 3.5V8h4.5zM8 12h10v1.5H8zm0 3h10v1.5H8zm0 3h7v1.5H8z"/></svg>Paper (IEEE)</a>
+      <a class="btn" href="https://github.com/nilay121/AGPNN-A-Dynamic-Architecture-Based-CRL-Algorithm-for-Robotic-Control">
+        <svg viewBox="0 0 24 24"><path d="M12 .5a11.5 11.5 0 0 0-3.6 22.4c.6.1.8-.3.8-.6v-2c-3.2.7-3.9-1.5-3.9-1.5-.5-1.3-1.3-1.7-1.3-1.7-1-.7.1-.7.1-.7 1.2.1 1.8 1.2 1.8 1.2 1 1.8 2.8 1.3 3.5 1 .1-.8.4-1.3.7-1.6-2.6-.3-5.3-1.3-5.3-5.7 0-1.3.5-2.3 1.2-3.1-.1-.3-.5-1.5.1-3.1 0 0 1-.3 3.2 1.2a11 11 0 0 1 5.8 0C17.3 4.3 18.3 4.6 18.3 4.6c.6 1.6.2 2.8.1 3.1.8.8 1.2 1.8 1.2 3.1 0 4.4-2.7 5.4-5.3 5.7.4.4.8 1.1.8 2.2v3.3c0 .3.2.7.8.6A11.5 11.5 0 0 0 12 .5z"/></svg>Code</a>
+      <a class="btn" href="#real-world">
+        <svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>Robot Videos</a>
+      <a class="btn" href="#bibtex">
+        <svg viewBox="0 0 24 24"><path d="M6 3h12v18l-6-4-6 4z"/></svg>BibTeX</a>
+    </div>
+  </div>
+</header>
+
+<div class="wrap">
+  <figure class="narrow" style="max-width:1000px">
+    <img src="static/img/overview.jpg" alt="AGPNN training flow: columns trained with RL in simulation, then new columns trained with imitation learning on the real Franka robot." loading="eager">
+    <figcaption>A single AGPNN model is first trained with reinforcement learning on panda-gym tasks (left), then extended with new columns and trained with imitation learning on real-robot demonstrations (right). Lateral connections carry knowledge from earlier columns into each new one.</figcaption>
+  </figure>
+</div>
+
+<section id="abstract">
+  <div class="wrap narrow">
+    <h2>Abstract</h2>
+    <div class="tldr"><b>TL;DR</b> — We extend Progressive Neural Networks with (1) a vision-based attention masker that picks the right task column from camera images, so no task ID is needed at inference, (2) output-layer weight transfer so each new task starts from a working policy, and (3) column merging for similar tasks so the network doesn't grow without bound. One model learns five simulated manipulation tasks with RL and then two real Franka tasks with behaviour cloning.</div>
+    <p>Deep Reinforcement Learning (DRL) has shown remarkable success in solving complex robotic manipulation tasks. However, most DRL policies are designed for specific tasks and struggle to adapt incrementally in dynamic, non-stationary environments. In this work, we propose a modular, model-free Continual Reinforcement Learning (CRL) algorithm capable of learning new tasks incrementally without requiring explicit task identity at inference. Our approach builds upon the Progressive Neural Network (PNN) architecture, enhanced with an auxiliary mechanism that selectively activates relevant output neurons based on contextual input cues. To promote stable learning and reduce uncertain policy exploration, we introduce an effective weight transfer strategy across tasks. Additionally, to prevent unbounded network expansion, we incorporate a model compression technique that merges similar task-specific network columns into a shared global column when tasks exhibit high similarity.</p>
+    <p>We validate our approach on both image-based classification benchmarks and reinforcement learning tasks within the panda-gym simulation environment. In simulation, AGPNN matches or exceeds the best baseline success rate without task identity at inference and reduces training duration by approximately 28–39% relative to the standalone baseline on the four subsequent tasks. In addition, to showcase real-world applicability, particularly in terms of efficient training and knowledge transfer, we conduct two diverse robotic experiments using the Franka Research 3 robot. Leveraging a behavior cloning setup, we incrementally train the model on real-world demonstration data. Results show that our proposed algorithm achieves low prediction error even with limited training samples and benefits from positive knowledge transfer across tasks.</p>
+
+    <div class="stats">
+      <div class="stat"><b>98–100%</b><span>success rate on all 5 sim tasks</span></div>
+      <div class="stat"><b>28–39%</b><span>less training time vs. standalone</span></div>
+      <div class="stat"><b>0</b><span>task IDs needed at inference</span></div>
+      <div class="stat"><b>~7% CPU</b><span>real-time on a laptop, no GPU</span></div>
+    </div>
+  </div>
+</section>
+
+<section id="real-world" class="alt">
+  <div class="wrap">
+    <h2>Real-World Experiments</h2>
+    <p class="narrow">After training on simulation with RL, the same AGPNN actor is extended with a new column per real task and trained by behaviour cloning on kinesthetic demonstrations. The robot is a Franka Research 3 fitted with a three-finger soft pneumatic gripper. At deployment the masking network picks the active column from an external camera stream: <b>no task identity is given to the robot</b>.</p>
+    <div class="grid g2" style="margin-top:20px">
+      <div class="card wide">
+        <img src="static/gifs/real_pick_place.gif" alt="Franka robot with soft gripper picking objects of different shapes and placing them in a box." loading="lazy">
+        <div class="cap"><b>Pick and Place (irregular objects)</b><span>Pick objects of different shapes, sizes and stiffness from a source area and place them in a target box. 2000 time-steps per demonstration.</span></div>
+      </div>
+      <div class="card wide">
+        <img src="static/gifs/real_cleaning.gif" alt="Franka robot grasping a sponge and cleaning an area of a whiteboard." loading="lazy">
+        <div class="cap"><b>Board Cleaning</b><span>Grasp a scrubber from the table, clean a designated area of a whiteboard, then return to the start pose. 1000 time-steps per demonstration.</span></div>
+      </div>
+    </div>
+    <div class="narrow">
+      <figure>
+        <img src="static/img/real_tasks.jpg" alt="Key frames of the pick-and-place (A0–A4) and cleaning (B0–B4) tasks." loading="lazy">
+        <figcaption>Key frames of the two real tasks: pick-and-place of multiple objects (A0–A4) and whiteboard cleaning with a sponge (B0–B4). The soft gripper's compliance suits deformable and irregular objects.</figcaption>
+      </figure>
+      <figure>
+        <img src="static/img/demonstration.jpg" alt="Kinesthetic demonstration: operator guides the end-effector while holding the programming button." loading="lazy">
+        <figcaption>Data collection by kinesthetic teaching. The operator guides the end-effector to the object, triggers the grasp through a separate pneumatic control box, and places the object at the target. 12 demonstrations per task: 10 for training, 2 held out for testing.</figcaption>
+      </figure>
+    </div>
+  </div>
+</section>
+
+<section id="simulation">
+  <div class="wrap">
+    <h2>Simulation Experiments</h2>
+    <p class="narrow">Five manipulation tasks are learned sequentially in <a href="https://github.com/qgallouedec/panda-gym">panda-gym</a> (PyBullet) with PPO. Some tasks deliberately share structure so knowledge transfer can be measured. The policy outputs the seven joint angles of the Panda arm.</p>
+    <div class="grid g3" style="margin-top:20px">
+      <div class="card">
+        <img src="static/gifs/sim_reach.gif" alt="Panda arm reaching a green target." loading="lazy">
+        <div class="cap"><b><span class="num">1</span>Reach</b><span>Move the gripper to a target position in space.</span></div>
+      </div>
+      <div class="card">
+        <img src="static/gifs/sim_seq_reach_obstacle.gif" alt="Panda arm reaching targets in sequence around cube obstacles." loading="lazy">
+        <div class="cap"><b><span class="num">2</span>Sequential Reach with Obstacle</b><span>Reach four targets in order while avoiding four randomly placed obstacles.</span></div>
+      </div>
+      <div class="card">
+        <img src="static/gifs/sim_seq_reach_tracking.gif" alt="Panda arm reaching several targets and then tracking a moving target." loading="lazy">
+        <div class="cap"><b><span class="num">3</span>Sequential Reach with Tracking</b><span>Reach four targets, then track a target moving on a circular path.</span></div>
+      </div>
+      <div class="card">
+        <img src="static/gifs/sim_dynamic_tracking.gif" alt="Panda arm tracking a moving green target." loading="lazy">
+        <div class="cap"><b><span class="num">4</span>Dynamic Tracking</b><span>Only the tracking phase: tests adaptation to a familiar sub-task of a previous environment.</span></div>
+      </div>
+      <div class="card">
+        <img src="static/gifs/sim_pick_place.gif" alt="Panda arm picking a green cube and placing it at a red target." loading="lazy">
+        <div class="cap"><b><span class="num">5</span>Pick and Place</b><span>Reach the object, grasp it and carry it to the target, in that order.</span></div>
+      </div>
+      <div class="card" style="display:flex;flex-direction:column;justify-content:center;padding:18px">
+        <b style="font-size:15.5px">Setup</b>
+        <span style="color:var(--muted);font-size:14px;line-height:1.55;margin-top:6px">Input: end-effector position &amp; velocity plus target position (zero-padded to a common size). Dense reward: negative gripper-to-target distance. 8×10⁵ PPO steps per task (1.8×10⁵ for Reach), 3 seeds.</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="method" class="alt">
+  <div class="wrap">
+    <h2>Approach</h2>
+    <div class="narrow">
+      <p class="lead">AGPNN (<b>A</b>ttention-<b>G</b>uided <b>P</b>rogressive <b>N</b>eural <b>N</b>etwork) keeps the strength of PNNs, no forgetting because old columns are frozen and forward transfer through lateral connections, and removes their two practical blockers: the need for a task ID at test time and unbounded growth.</p>
+    </div>
+    <figure>
+      <img src="static/img/architecture.png" alt="AGPNN architecture: PNN columns, attention masker, weight copy into new column, and merging of similar columns." loading="lazy">
+      <figcaption>AGPNN architecture. Left: a new column copies the output-layer weights of the previous column while its hidden weights start at zero. Centre: an attention (masking) network maps the observation to a column and masks all other outputs. Right: columns of very similar tasks are merged into one.</figcaption>
+    </figure>
+    <div class="narrow">
+      <h3>Progressive columns with lateral connections</h3>
+      <p>Each task gets a new column; all earlier columns are frozen, so earlier skills cannot be overwritten. Layer \(i\) of column \(k\) reads from its own previous layer and, through learned lateral adapters \(U\), from the same layer of every earlier column:</p>
+      $$h_i^{(k)} = f\Big(W_i^{(k)}h_{i-1}^{(k)} + \sum_{j<k}U_i^{(k:j)}h_{i-1}^{(j)}\Big)$$
+      <p>Columns are trained with PPO (actor and critic share the design and differ only in the output layer). Each column is a 64-unit tanh layer followed by the action output, so the per-task cost is small.</p>
+
+      <h3>Weight transfer for stable exploration</h3>
+      <p>A randomly initialised column starts with a random policy, which wastes early PPO iterations. AGPNN copies the output-layer weights of the previous column into the new column and sets the new column's hidden weights to zero. The new policy therefore starts out <i>identical</i> to the last learned policy and improves from there, instead of exploring from scratch.</p>
+
+      <h3>Attention masker: no task identity at inference</h3>
+      <p>A separate masking network \(g_\phi\) (ResNet-18 with only the last layer fine-tuned; a small MLP for classification) looks at the camera image \(s'\) and selects one column:</p>
+      $$m(s') = \mathrm{softmax}\big(g_\phi(s')\big),\qquad k^{*} = \arg\max_k m_k(s'),\qquad y = y^{PNN}_{k^{*}}$$
+      <p>Routing is hard, so only the selected column runs and inference cost does not depend on the number of tasks. The masker is trained on a small replay buffer of camera images (with random zoom) collected during training, and it is trained apart from the PPO objective, so it does not disturb policy learning.</p>
+
+      <h3>How much does a routing mistake cost?</h3>
+      <p>With routing error \(\varepsilon = \Pr[k^{*}\neq k^{\dagger}]\), the performance difference lemma bounds the loss relative to the correct column:</p>
+      $$J(\pi_{k^{\dagger}}) - J(\pi) \;\le\; \frac{2\,\varepsilon\,R_{max}}{(1-\gamma)^2}$$
+      <p>The loss grows at most linearly with the routing error. In practice, storing 25 / 50 / 75 / 100 images per environment gives masker accuracies of about 83.8 / 94.9 / 98.4 / 100% and mean success rates of 64.4 / 93.4 / 98.6 / 99.6%.</p>
+    </div>
+    <figure>
+      <img src="static/img/masker.png" alt="Success rate, disk space and masker accuracy versus replay buffer size." loading="lazy">
+      <figcaption>Masking network characterisation. Left: success rate across simulation environments for four replay buffer sizes (256×256 images). Centre: disk space for each buffer. Right: masker classification accuracy per environment. 100 images per environment is enough for optimal performance.</figcaption>
+    </figure>
+    <div class="narrow">
+      <h3>Model compression for similar tasks</h3>
+      <p>After each task, all earlier columns are evaluated on the new task. If one of them is already good enough (KL-divergence threshold for classification, reward for RL), the new column is folded into it by weighted averaging rather than kept as a separate column:</p>
+      $$\theta_{Prev} \leftarrow \alpha\,\theta_{Prev} + (1-\alpha)\,\theta_{New}$$
+      <p>This yields a single, more general column for both tasks and stops the network from growing on redundant experience.</p>
+
+      <h3>From simulation RL to real-world imitation</h3>
+      <p>For the real robot, a new column is added to the simulation-trained actor and trained by behaviour cloning on demonstrations (wrist position and velocity → seven joint angles). The simulation columns stay frozen and contribute only through lateral connections. The masker is re-trained with real images from a fixed external camera, so it can tell the real tasks apart from the simulated ones.</p>
+    </div>
+  </div>
+</section>
+
+<section id="contrib">
+  <div class="wrap narrow">
+    <h2>Contributions</h2>
+    <div class="contrib">
+      <div><h4>Task-agnostic PNN for on-policy RL</h4><p>Unlike prior PNN-based robot learning, AGPNN selects its active column from camera images alone, and we bound the cost of routing errors.</p></div>
+      <div><h4>Faster, stable learning</h4><p>Output-layer weight transfer and lateral connections cut training time by 28–39% versus a standalone network on the subsequent tasks.</p></div>
+      <div><h4>Bounded growth</h4><p>Columns of similar tasks are merged without loss of performance; a noise-injection test confirms the lateral connections matter.</p></div>
+      <div><h4>One model, RL + IL, sim + real</h4><p>A single AGPNN is trained with RL in simulation and then with IL on two Franka tasks, showing positive sim-to-real transfer in the low-data regime.</p></div>
+    </div>
+  </div>
+</section>
+
+<section id="results" class="alt">
+  <div class="wrap">
+    <h2>Results</h2>
+    <div class="narrow">
+      <h3>Baselines</h3>
+      <p>We compare with Finetune-all, Finetune-last, Standalone, Random-column PNN, Vanilla PNN and Dynamically Expandable Networks (DEN). Vanilla PNN and DEN are given the task identity at inference; AGPNN is not.</p>
+    </div>
+    <figure class="narrow" style="max-width:960px">
+      <img src="static/img/baselines.png" alt="Diagram of the baseline methods." loading="lazy">
+    </figure>
+    <figure>
+      <img src="static/img/training_curves.png" alt="Training reward curves for all methods across the five simulated environments." loading="lazy">
+      <figcaption>Training reward over iterations. In Reach (the first task) all methods behave the same, since there is nothing to transfer yet. In every later task AGPNN reaches the optimal reward fastest, most visibly in Pick and Place.</figcaption>
+    </figure>
+
+    <div class="narrow">
+      <h3>Success rate (%) over 50 trials</h3>
+      <div class="tbl"><table>
+        <tr><th>Environment</th><th>Finetune-last</th><th>Finetune-all</th><th>Standalone</th><th>Random Col</th><th>DEN*</th><th>Vanilla PNN*</th><th>AGPNN</th></tr>
+        <tr><td>Reach</td><td>–</td><td>–</td><td class="best">100</td><td>30</td><td>78</td><td>92</td><td class="best">100</td></tr>
+        <tr><td>Seq. Reach w/ Obstacle</td><td>6</td><td>10</td><td class="best">100</td><td>12</td><td>90</td><td>96</td><td class="best">100</td></tr>
+        <tr><td>Seq. Reach w/ Tracking</td><td>38</td><td>4</td><td>98</td><td>14</td><td>68</td><td>84</td><td class="best">100</td></tr>
+        <tr><td>Dynamic Tracking</td><td>26</td><td>94</td><td class="best">100</td><td>54</td><td>86</td><td>96</td><td class="best">100</td></tr>
+        <tr><td>Pick and Place</td><td>6</td><td>8</td><td>92</td><td>6</td><td>62</td><td>72</td><td class="best">98</td></tr>
+      </table></div>
+      <p class="note">*Requires task identity at inference. AGPNN, Vanilla PNN and DEN are evaluated after sequential training on all tasks. The remaining Pick-and-Place failures come from occasional object slippage during grasping.</p>
+
+      <h3>Training duration (minutes)</h3>
+      <div class="tbl"><table>
+        <tr><th>Environment</th><th>Finetune-last</th><th>Finetune-all</th><th>Standalone</th><th>Random Col</th><th>DEN*</th><th>Vanilla PNN*</th><th>AGPNN</th></tr>
+        <tr><td>Reach</td><td>–</td><td>–</td><td class="best">16.20</td><td>21.50</td><td>19.11</td><td>19.51</td><td>18.75</td></tr>
+        <tr><td>Seq. Reach w/ Obstacle</td><td>80.70</td><td>93.13</td><td>82.45</td><td>107.29</td><td>70.73</td><td>61.85</td><td class="best">50.66</td></tr>
+        <tr><td>Seq. Reach w/ Tracking</td><td>74.78</td><td>94.33</td><td>88.55</td><td>95.08</td><td>84.20</td><td>67.80</td><td class="best">63.71</td></tr>
+        <tr><td>Dynamic Tracking</td><td>89.68</td><td>109.23</td><td>92.98</td><td>90.20</td><td>92.31</td><td>75.90</td><td class="best">67.25</td></tr>
+        <tr><td>Pick and Place</td><td>104.68</td><td>110.23</td><td>98.14</td><td>102.20</td><td>95.31</td><td>71.56</td><td class="best">65.79</td></tr>
+        <tr><td><i>Total disk space (KB)</i></td><td class="best">240</td><td class="best">240</td><td class="best">240</td><td>710</td><td>416</td><td>520</td><td>523</td></tr>
+      </table></div>
+      <p class="note">AGPNN needs about twice the storage of the single-network baselines because of the lateral connections and the masker, still only ~0.5 MB in total.</p>
+    </div>
+
+    <figure>
+      <img src="static/img/ablations.png" alt="Disk space and trainable parameters growth, Gaussian noise on lateral connections, and compression results." loading="lazy">
+      <figcaption>(A) Disk space grows linearly with tasks, while the number of trainable parameters stays nearly constant because only the current column and its laterals are trained. (B) Injecting Gaussian noise (σ = 0.3, 0.6, 1.0) into the lateral connections steadily lowers reward, showing that they carry useful knowledge. (C) Merging the column of a noisy “child” environment into its parent improves child success by 14% (Reach) and 20% (Seq. Reach w/ Obstacle) without hurting the parent.</figcaption>
+    </figure>
+
+    <div class="narrow">
+      <h3>Image classification</h3>
+      <p>As a reference point in the continual-learning literature, AGPNN was also run in class-incremental MNIST, Fashion-MNIST and EMNIST. With 150 replay images per class it reaches 91.16%, 81.25% and 75.10%, ahead of DER, GEM and ER-MIR in all three datasets.</p>
+
+      <h3>Real robot: positive transfer in the low-data regime</h3>
+    </div>
+    <figure>
+      <img src="static/img/real_metrics.png" alt="Joint-angle MSE versus training data fraction, and end-effector error box plots on the real robot." loading="lazy">
+      <figcaption>Left: joint-angle MSE (log scale) on held-out demonstrations versus fraction of training data. AGPNN's advantage over an MLP of the same size grows as data shrinks, and a same-size AGPNN with random frozen columns does worst, so the gain comes from the knowledge stored in the simulation columns. Centre/right: end-effector error measured on the real robot with the masker choosing the column on its own: AGPNN is lower on both tasks.</figcaption>
+    </figure>
+    <div class="narrow">
+      <p>The paired t-tests give p-values between 10<sup>−25</sup> and 10<sup>−12</sup> for 40–80% of the training data on both tasks and for 100% on pick-and-place. The only non-significant case is cleaning with the full dataset (p = 0.22). On the robot, the high-level AGPNN loop runs at 30 Hz on top of a 1 kHz joint controller, using about 7% CPU and 418 MB of memory on an Intel i7 laptop (ROS1, no GPU).</p>
+    </div>
+  </div>
+</section>
+
+<section id="limits">
+  <div class="wrap narrow">
+    <h2>Limitations &amp; Future Work</h2>
+    <p>Vision-based column selection needs a fresh image at every step, which caps the high-level loop at 30 Hz. That is enough for quasi-static manipulation but not for highly dynamic tasks; updating the mask asynchronously would relax this. Hard routing keeps inference cheap, but a wrong selection swaps in a wholly incorrect policy, so the masker's accuracy governs reliability.</p>
+    <p>Next steps: multimodal inputs (proprioception plus external vision) for more robust policies, generative replay to replace the image buffer, and long-horizon, more dynamic settings where task boundaries are not observable.</p>
+  </div>
+</section>
+
+<section id="bibtex" class="alt">
+  <div class="wrap narrow">
+    <h2>Citation</h2>
+    <button class="copy" type="button" onclick="navigator.clipboard&&navigator.clipboard.writeText(document.getElementById('bib').innerText).then(()=>{this.textContent='Copied'})">Copy</button>
+<pre id="bib">@article{kushawaha2026agpnn,
+  title   = {AGPNN: A Dynamic Architecture-Based Continual Reinforcement
+             Learning Algorithm for Robotic Control},
+  author  = {Kushawaha, Nilay and Perovic, Gojko and Donato, Enrico
+             and Falotico, Egidio},
+  journal = {IEEE Transactions on Systems, Man, and Cybernetics: Systems},
+  year    = {2026},
+  doi     = {10.1109/TSMC.2026.3750977}
+}</pre>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    This work was supported by the Italian National Recovery and Resilience Plan (NRRP), M4C2, funded by the European Union – NextGenerationEU (Project IR0000011, CUP B51E22000150006, “EBRAINS-Italy”).
+  </div>
+</footer>
+</body>
+</html>
